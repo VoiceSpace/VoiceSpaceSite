@@ -59,6 +59,8 @@ svg { flex-shrink: 0; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .header-download { font-size: 14px; min-height: 36px; padding: 7px 13px; gap: 5px; }
 .language { display: inline-flex; align-items: center; gap: 4px; color: #45474d; font-size: 12px; padding: 8px; }
+.language select { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; padding: 4px 0; }
+.language select:focus-visible { outline: 2px solid #1684dd; outline-offset: 4px; border-radius: 3px; }
 .menu-toggle { display: none; }
 
 .hero { height: 100svh; min-height: 560px; display: grid; place-items: center; text-align: center; padding-inline: 24px; }
@@ -174,7 +176,7 @@ svg { flex-shrink: 0; }
   .nav-card small { font-size: 11px; }
   .nav-scrim { top: 64px; }
   .menu-toggle { display: grid; }
-  .language { display: none; }
+  .language { display: inline-flex; padding: 4px; }
   .hero { padding-inline: 24px; }
   .hero h1 { font-size: clamp(42px, 6.8vw, 58px); }
   .hero-actions { margin-top: 45px; }

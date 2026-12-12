@@ -88,8 +88,8 @@ test('product menu navigates to a product and closes', async ({ page }) => {
   const trigger = page.getByRole('button', { name: 'Продукт', exact: true, includeHidden: true });
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('#products-menu').getByRole('link', { name: 'VoiceSpace Bot', exact: true }).click();
-  await expect(page).toHaveURL(/#bot$/);
+  await page.locator('#products-menu').getByRole('link', { name: 'VoiceSpace App', exact: true }).click();
+  await expect(page).toHaveURL(/\/product\/app\/$/);
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -99,7 +99,7 @@ test('mobile menu opens and closes after choosing a product', async ({ page }) =
   await page.getByRole('button', { name: 'Продукт', exact: true }).click();
   await page.locator('#products-menu').getByRole('link', { name: 'VoiceSpace App', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Открыть меню', includeHidden: true })).toHaveAttribute('aria-expanded', 'false');
-  await expect(page).toHaveURL(/#app$/);
+  await expect(page).toHaveURL(/\/product\/app\/$/);
 });
 
 test('header panels switch on hover and support keyboard selection and closing', async ({ page }) => {
@@ -114,10 +114,10 @@ test('header panels switch on hover and support keyboard selection and closing',
   await expect(page.locator('.nav-expansion')).not.toBeVisible();
   await nav.getByRole('button', { name: 'Платформы', exact: true }).focus();
   await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#platforms-menu').getByRole('button', { name: 'Windows', exact: true })).toBeFocused();
+  await expect(page.locator('#platforms-menu').getByRole('link', { name: 'Windows', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Windows', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/product\/app\/\?platform=Windows$/);
+  await expect(page.locator('.page-hero .product-release-actions a').first()).toHaveAttribute('data-platform', 'Windows');
   await nav.getByRole('button', { name: 'Разработчик', exact: true }).hover();
   await page.locator('.nav-scrim').click({ position: { x: 10, y: 600 } });
   await expect(page.locator('.nav-expansion')).not.toBeVisible();
@@ -141,39 +141,32 @@ test('header hides scrolling down and returns when scrolling up on desktop and m
   }
 });
 
-test('architecture download dialog traps focus and returns it on Escape', async ({ page }) => {
-  const trigger = page.getByRole('button', { name: 'Скачать для ARM64', exact: true });
+test('download banner opens the product before offering GitHub Releases', async ({ page }) => {
+  const trigger = page.locator('.download-actions').getByRole('link', { name: 'Скачать VoiceSpace', exact: true });
   await trigger.click();
-  const dialog = page.getByRole('dialog');
-  const close = dialog.getByRole('button', { name: 'Закрыть', exact: true });
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(dialog.getByRole('link', { name: 'Следить за релизами' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
-  await dialog.getByRole('button', { name: 'macOS', exact: true }).click();
-  await expect(dialog.getByRole('status')).toContainText('macOS (ARM64)');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(/\/product\/app\/$/);
+  await expect(page.locator('.download-actions a').first()).toHaveAttribute('href', 'https://github.com/redjex/VoiceSpaceMacOS/releases');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('API announces its upcoming availability', async ({ page }) => {
   await page.locator('#api').getByRole('button', { name: 'Начать', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('VoiceSpace API появится позже');
-  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/product\/api\/$/);
+  await expect(page.locator('.coming-label')).toContainText('публичный API пока недоступен');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('desktop and mobile platform buttons open the correct download choice', async ({ page }) => {
   for (const [id, platforms] of [['app', ['Windows', 'macOS']], ['mobile', ['Android', 'iOS']]]) {
     for (const platform of platforms) {
+      await page.goto('/');
       await page.locator(`#${id}`).getByRole('button', { name: platform, exact: true }).click();
-      const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('button', { name: platform, exact: true })).toHaveAttribute('aria-pressed', 'true');
-      await page.keyboard.press('Escape');
+      await expect(page).toHaveURL(new RegExp(`/product/${id}/\\?platform=${platform}$`));
+      await expect(page.locator('.page-hero .product-release-actions a').first()).toHaveAttribute('data-platform', platform);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     }
   }
+  await page.goto('/');
   await expect(page.locator('#app')).toContainText('Windows и macOS');
   await expect(page.locator('#mobile')).toContainText('Android и iPhone');
   await expect(page.locator('#api .soon-label')).toHaveText('{ Soon }');
@@ -243,8 +236,8 @@ test('download card has animated particles instead of a video', async ({ page })
   await expect(canvas).toBeVisible();
   const first = (await canvas.screenshot()).toString('base64');
   await expect.poll(async () => (await canvas.screenshot()).toString('base64')).not.toBe(first);
-  await expect(card.getByRole('button', { name: 'Скачать для x64' })).toBeVisible();
-  await expect(card.getByRole('button', { name: 'Скачать для ARM64' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Скачать VoiceSpace' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Скачать VoiceSpace' })).toHaveAttribute('href', '/product/app/');
 });
 
 test('video lifts and expands as it enters the viewport', async ({ page }) => {

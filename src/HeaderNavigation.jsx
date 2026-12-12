@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ChevronDown, Globe, Menu, X } from 'lucide-react';
+import { useI18n } from './i18n';
+import { botUrl, platformProductPath, productPath } from './releases';
 
 const sections = [
   { id: 'products', label: 'Продукт', title: 'Голос становится текстом', description: 'Выберите удобный способ работать с VoiceSpace.' },
@@ -9,6 +11,7 @@ const sections = [
 ];
 
 export default function HeaderNavigation({ brand, products, onDownload, onInfo }) {
+  const { language, setLanguage, t } = useI18n();
   const [active, setActive] = useState('products');
   const [opened, setOpened] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -63,13 +66,13 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
   }, [opened, active]);
 
   const links = {
-    products: products.map(product => ({ title: product.title, href: `#${product.id}`, detail: { app: 'Для Windows и macOS', bot: 'В Telegram', mobile: 'Для Android и iOS', api: 'Скоро для разработчиков' }[product.id] })),
-    platforms: ['Windows', 'macOS', 'Android', 'iOS'].map(platform => ({ title: platform, detail: ['Windows', 'macOS'].includes(platform) ? 'На компьютере' : 'На телефоне', action: () => onDownload('', platform) })),
+    products: products.map(product => ({ title: product.title, href: product.id === 'bot' ? botUrl : `/product/${product.id}/`, external: product.id === 'bot', detail: { app: 'Для Windows и macOS', bot: 'В Telegram', mobile: 'Для Android и iOS', api: 'Скоро для разработчиков' }[product.id] })),
+    platforms: ['Windows', 'macOS', 'Android', 'iOS'].map(platform => ({ title: platform, detail: ['Windows', 'macOS'].includes(platform) ? 'На компьютере' : 'На телефоне', href: platformProductPath(platform) })),
     developer: [
       { title: 'GitHub', detail: 'Профиль разработчика', href: 'https://github.com/redjex', external: true },
-      { title: 'VoiceSpace API', detail: 'Скоро', href: '#api' },
+      { title: 'VoiceSpace API', detail: 'Скоро', href: '/product/api/' },
     ],
-    policy: ['Безопасность', 'Правила использования'].map(title => ({ title, detail: 'Информация о проекте', action: () => onInfo(title) })),
+    policy: [{ title: 'Политика конфиденциальности', detail: 'Информация о проекте', href: '/privacy/' }, { title: 'Правила использования', detail: 'Информация о проекте', href: '/terms/' }],
   };
   const selected = sections.find(section => section.id === active);
 
@@ -79,7 +82,7 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
       if (event.pointerType === 'mouse' && matchMedia('(min-width: 851px)').matches) setOpened(false);
     }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}>
       {brand}
-      <nav className={`main-nav${mobile ? ' open' : ''}`} aria-label="Главная навигация">
+      <nav className={`main-nav${mobile ? ' open' : ''}`} aria-label={t('Главная навигация')}>
         {sections.map((section, index) => <div className="nav-dropdown" key={section.id}>
           <button ref={node => { triggers.current[index] = node; }} aria-expanded={opened && active === section.id} aria-controls={`${section.id}-menu`}
             onPointerEnter={event => {
@@ -99,18 +102,18 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
                 const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + sections.length) % sections.length;
                 triggers.current[next]?.focus(); setActive(sections[next].id);
               }
-            }}>{section.label}<ChevronDown size={15} /></button>
+            }}>{t(section.label)}<ChevronDown size={15} /></button>
         </div>)}
       </nav>
-      <div className="header-actions"><button className="button blue header-download" onClick={() => { close(); onDownload(); }}>Скачать <ArrowDown size={17} /></button><span className="language" aria-label="Язык: русский"><Globe size={18} /><span>RU</span></span><button className="menu-toggle icon-button" aria-label={mobile ? 'Закрыть меню' : 'Открыть меню'} aria-expanded={mobile} onClick={() => { setMobile(!mobile); setOpened(false); }}>{mobile ? <X /> : <Menu />}</button></div>
+      <div className="header-actions"><button className="button blue header-download" onClick={() => { close(); onDownload(); }}>{t('Скачать')} <ArrowDown size={17} /></button><label className="language"><Globe size={18} aria-hidden="true" /><select aria-label={t('Язык сайта')} value={language} onChange={event => { setLanguage(event.target.value); close(); }}><option value="ru" lang="ru">RU</option><option value="en" lang="en">EN</option></select></label><button className="menu-toggle icon-button" aria-label={t(mobile ? 'Закрыть меню' : 'Открыть меню')} aria-expanded={mobile} onClick={() => { setMobile(!mobile); setOpened(false); }}>{mobile ? <X /> : <Menu />}</button></div>
       <div className={`nav-expansion${opened ? ' expanded' : ''}`} inert={!opened ? '' : undefined}>
         <div className="nav-expansion-clip">
           <div className="nav-mega-panel" key={active}>
-            <div className="nav-intro"><span>{selected.label}</span><h2>{selected.title}</h2><p>{selected.description}</p></div>
+            <div className="nav-intro"><h2>{t(selected.title)}</h2><p>{t(selected.description)}</p>{(active === 'products' || active === 'platforms') && <a className="nav-overview" href={active === 'products' ? '/product/' : productPath()} onClick={close}>{t(active === 'products' ? 'Все продукты' : 'Выбрать платформу')} <ArrowUpRight size={16} /></a>}</div>
             {sections.map(section => <div id={`${section.id}-menu`} key={section.id} className="nav-link-grid" hidden={active !== section.id}>
               {links[section.id].map((link, index) => {
-                const content = <><span><strong>{link.title}</strong><small>{link.detail}</small></span><ArrowUpRight size={19} /></>;
-                const props = { className: 'nav-card', 'aria-label': link.title, style: { '--item-index': index }, onClick: () => { close(); link.action?.(); } };
+                const content = <><span><strong>{t(link.title)}</strong><small>{t(link.detail)}</small></span><ArrowUpRight size={19} /></>;
+                const props = { className: 'nav-card', 'aria-label': t(link.title), 'aria-current': link.href && location.pathname.replace(/\/$/, '') === link.href.replace(/\/$/, '') ? 'page' : undefined, style: { '--item-index': index }, onClick: () => { close(); link.action?.(); } };
                 return link.href ? <a key={link.title} {...props} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}>{content}</a> : <button key={link.title} {...props}>{content}</button>;
               })}
             </div>)}
