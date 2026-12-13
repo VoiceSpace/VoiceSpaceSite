@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, FileText, Mic, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import './pages.css';
 import { useI18n } from './i18n';
-import { botUrl, detectPlatform, githubUrl, productPath, releases } from './releases';
+import { botUrl, detectPlatform, githubUrl, platformProductPath, preferredPlatform, productPath, releases } from './releases';
 
 const details = {
   app: {
@@ -14,7 +14,6 @@ const details = {
       [AudioLines, 'Разговор становится текстом', 'Записывайте встречу или импортируйте аудиофайл. Возвращайтесь к транскрипции в библиотеке записей.'],
       [ShieldCheck, 'Обработка на компьютере', 'Локальные модели распознают речь на вашем устройстве. Для транскрибации аудио не отправляется на сервер.'],
     ],
-    steps: [['Выберите свою платформу', 'Перейдите к загрузкам и выберите Windows или macOS. Публичные установщики будут доступны после публикации.'], ['Подготовьте распознавание', 'После установки скачайте локальную модель в приложении. Она нужна для обработки аудио на компьютере.'], ['Начните с первой мысли', 'Запишите разговор, импортируйте файл или используйте диктовку. Готовый текст можно скопировать или сохранить.']],
   },
   mobile: {
     label: 'Для Android и iOS', headline: 'Хорошие идеи\nне сидят на месте.',
@@ -25,7 +24,6 @@ const details = {
       [FileText, 'Аудио, которое можно читать', 'Импортируйте аудио и просматривайте готовую расшифровку по времени или по спикерам.'],
       [ShieldCheck, 'Локальное распознавание', 'Модели работают на устройстве. Готовые записи и текст доступны в библиотеке приложения.'],
     ],
-    steps: [['Выберите Android или iOS', 'На странице скачивания собраны мобильные платформы. Ссылки появятся после публикации сборок.'], ['Загрузите модель', 'Подготовьте локальное распознавание в приложении. Для первой загрузки модели нужен интернет.'], ['Сохраните момент', 'Начните запись или импортируйте аудио. После обработки откройте текст в библиотеке.']],
   },
   bot: {
     label: 'В Telegram', headline: 'Ещё ближе.\nВ привычном чате.',
@@ -68,17 +66,24 @@ export function ProductAction({ product, secondary = false }) {
   const { t } = useI18n();
   if (product.id === 'bot') return <a className={`button ${secondary ? 'secondary' : 'blue'}`} href={botUrl} target="_blank" rel="noreferrer">{t('Открыть в Telegram')} <ArrowUpRight size={18} /></a>;
   if (product.id === 'api') return <a className={`button ${secondary ? 'secondary' : 'blue'}`} href={githubUrl} target="_blank" rel="noreferrer">{t('Следить за разработкой')} <ArrowUpRight size={18} /></a>;
-  const platforms = product.id === 'app' ? ['macOS', 'Windows'] : ['Android', 'iOS'];
-  const requested = new URLSearchParams(location.search).get('platform');
-  const preferred = platforms.includes(requested) ? requested : detectPlatform();
-  const ordered = platforms.includes(preferred) ? [preferred, ...platforms.filter(platform => platform !== preferred)] : platforms;
-  return <div className="product-release-actions">{ordered.map((platform, index) => <a key={platform} className={`button ${secondary || index > 0 ? 'secondary' : 'blue'}`} href={releases[platform]} target="_blank" rel="noreferrer" data-platform={platform}>{t('Скачать для {platform}', { platform })} <ArrowUpRight size={18} /></a>)}</div>;
+  const { platforms } = product;
+  const preferred = preferredPlatform(platforms);
+  const ordered = preferred ? [preferred, ...platforms.filter(platform => platform !== preferred)] : platforms;
+  return <div className="product-release-actions">{ordered.map((platform, index) => {
+    const { download, notes, label } = releases[platform];
+    return <div className="platform-release" key={platform}>
+      <a className={`button ${secondary || index > 0 ? 'secondary' : 'blue'}`} href={download} data-platform={platform}>{t('Скачать для {platform}', { platform })} <ArrowDown size={18} /></a>
+      <a className="release-notes" href={notes} target="_blank" rel="noreferrer" aria-label={t('О сборке для {platform}', { platform })}>{t(label)} <ArrowUpRight size={14} /></a>
+    </div>;
+  })}</div>;
 }
 
 export function ProductOverview({ products, renderArtwork }) {
   const { t } = useI18n();
   return <div className="inner-page overview-page">
-    <section className="page-hero content-width"><p className="page-eyebrow">{t('ПРОДУКТЫ VOICESPACE')}</p><h1>{t('Один голос.')}<br /><span>{t('Больше возможностей.')}</span></h1><p className="page-lead">{t('На компьютере, на телефоне, в Telegram.')}<br />{t('Выберите своё пространство для работы с речью.')}</p>{detectPlatform() && <a className="button blue" href={productPath()}>{t('Скачать VoiceSpace')} <ArrowDown size={18} /></a>}</section>
+    <section className="page-hero content-width"><p className="page-eyebrow">{t('ПРОДУКТЫ VOICESPACE')}</p><h1>{t('Один голос.')}<br /><span>{t('Больше возможностей.')}</span></h1><p className="page-lead">{t('На компьютере, на телефоне, в Telegram.')}<br />{t('Выберите своё пространство для работы с речью.')}</p>{detectPlatform() && <a className="button blue" href={productPath()}>{t('Скачать VoiceSpace')} <ArrowDown size={18} /></a>}
+      <nav id="platforms" className="platform-picker" aria-label={t('Выбрать платформу')}>{Object.keys(releases).map(platform => <a key={platform} href={platformProductPath(platform)}>{platform}</a>)}</nav>
+    </section>
     <section className="product-catalog content-width" aria-label={t('Все продукты')}>{products.map(product => <Reveal key={product.id} className="catalog-card"><a className="catalog-art" href={product.id === 'bot' ? botUrl : `/product/${product.id}/`} aria-label={t('Узнать о {product}', { product: t(product.title) })}>{renderArtwork(product)}</a><div className="catalog-copy"><h2><a href={product.id === 'bot' ? botUrl : `/product/${product.id}/`}>{t(product.title)}</a></h2><p>{t(details[product.id].intro)}</p><a className="page-text-link" href={product.id === 'bot' ? botUrl : `/product/${product.id}/`}>{t(product.id === 'bot' ? 'Открыть в Telegram' : 'Изучить продукт')} <ArrowRight size={18} /></a></div></Reveal>)}</section>
   </div>;
 }

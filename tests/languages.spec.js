@@ -60,7 +60,10 @@ test('release buttons and information dialogs are translated in English', async 
   await page.addInitScript(() => localStorage.setItem('voicespace-language', 'en'));
   for (const [id, platforms] of [['app', ['macOS', 'Windows']], ['mobile', ['Android', 'iOS']]]) {
     await page.goto(`/product/${id}/`);
-    for (const platform of platforms) await expect(page.locator('.page-hero').getByRole('link', { name: `Download for ${platform}`, exact: true })).toHaveAttribute('href', /github\.com\/VoiceSpace\/VoiceSpace.*\/releases$/);
+    for (const platform of platforms) {
+      await expect(page.locator('.page-hero').getByRole('link', { name: `Download for ${platform}`, exact: true })).toHaveAttribute('href', /github\.com\/VoiceSpace\/VoiceSpace\w+\/releases\/download\//);
+      await expect(page.locator('.page-hero').getByRole('link', { name: `Release notes for ${platform}` })).toBeVisible();
+    }
     await expect(page.locator('.coming-label')).toHaveCount(0);
   }
   await page.locator('.footer-bottom').getByRole('link', { name: 'Privacy policy', exact: true }).click();

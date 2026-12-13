@@ -8,7 +8,7 @@ import ScrollBlur from './ScrollBlur';
 import artwork from './design-assets.json';
 import { ProductAction, ProductOverview, ProductPage } from './ProductPages';
 import { LanguageProvider, useI18n } from './i18n';
-import { botUrl, detectPlatform, githubUrl, platformProductPath, productPath } from './releases';
+import { botUrl, githubUrl, platformPickerUrl, platformProductPath, productPath } from './releases';
 import LegalPage, { legalTitle } from './LegalPages';
 import './styles.css';
 
@@ -204,7 +204,7 @@ function ProductCard({ product, reducedMotion, onDownload, onInfo }) {
     return () => observer.disconnect();
   }, [reducedMotion]);
   return <article ref={cardRef} id={product.id} className="product-row">
-    <div className="product-copy"><h2><a href={product.id === 'bot' ? botUrl : `/product/${product.id}/`}>{t(product.title)}</a></h2><p>{t(product.description)}</p><div className="product-actions">{product.platforms.map(platform => <button key={platform} className="button secondary" onClick={() => onDownload('', platform)}>{platform}</button>)}{product.id === 'bot' && <a className="button blue" href={botUrl} target="_blank" rel="noopener noreferrer">{t('Открыть в Telegram')} <ArrowUpRight size={18} /></a>}{product.id === 'api' && <><button className="button secondary" onClick={() => onInfo('VoiceSpace API')}>{t('Изучить продукт')}</button><button className="button blue" onClick={() => onInfo('VoiceSpace API')}>{t('Начать')}</button></>}</div></div>
+    <div className="product-copy"><h2><a href={product.id === 'bot' ? botUrl : `/product/${product.id}/`}>{t(product.title)}</a></h2><p>{t(product.description)}</p><div className="product-actions">{product.platforms.map(platform => <button key={platform} className="button secondary" onClick={() => onDownload(platform)}>{platform}</button>)}{product.id === 'bot' && <a className="button blue" href={botUrl} target="_blank" rel="noopener noreferrer">{t('Открыть в Telegram')} <ArrowUpRight size={18} /></a>}{product.id === 'api' && <><button className="button secondary" onClick={() => onInfo('VoiceSpace API')}>{t('Изучить продукт')}</button><button className="button blue" onClick={() => onInfo('VoiceSpace API')}>{t('Начать')}</button></>}</div></div>
     <div className="product-visual"><Artwork product={product} reducedMotion={reducedMotion} /></div>
   </article>;
 }
@@ -280,8 +280,11 @@ function App() {
   const isDownload = path === '/download';
   const isOverview = path === '/product';
   const legalKind = path === '/privacy' ? 'privacy' : path === '/terms' ? 'terms' : null;
-  const navigateDownload = (architecture = '', platform = '') => {
-    location.assign(platform ? platformProductPath(platform) : productPath());
+  const detectedPath = productPath();
+  const downloadPath = selectedProduct?.platforms.length ? '#download'
+    : isOverview && detectedPath === '/product/' ? '#platforms' : detectedPath;
+  const navigateDownload = (platform) => {
+    location.assign(platform ? platformProductPath(platform) : downloadPath);
   };
   useEffect(() => {
     if (!isDownload) return;
@@ -299,7 +302,6 @@ function App() {
     const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }));
     return () => cancelAnimationFrame(frame);
   }, [path]);
-  const downloadPath = productPath(detectPlatform());
   const productLinks = products.map(product => <a key={product.id} href={product.id === 'bot' ? botUrl : `/product/${product.id}/`}>{t(product.title)}</a>);
   const renderArtwork = product => <Artwork product={product} reducedMotion={reducedMotion} />;
   return <>
@@ -315,14 +317,14 @@ function App() {
         <section id="download" className="download-section"><div className="download-banner"><DownloadParticles reducedMotion={reducedMotion} /><div className="download-copy"><h2>{t('Начать использование')}<br />VoiceSpace</h2><div className="download-actions">{selectedProduct ? <ProductAction product={selectedProduct} /> : <a className="button blue" href={downloadPath}>{t('Скачать VoiceSpace')} <ArrowDown size={18} /></a>}</div></div></div></section>
     </main>
     <footer className="site-footer">
-      <div className="footer-main content-width"><h2>{t('Узнайте больше о VoiceSpace')}</h2><div className="footer-column"><h3>{t('Продукт')}</h3><a href="/product/">{t('Все продукты')}</a><a href={downloadPath}>{t('Скачать')}</a>{productLinks}</div><div className="footer-column"><h3>{t('Ресурсы')}</h3><a href="/#about">{t('О VoiceSpace')}</a><a href={githubUrl} target="_blank" rel="noreferrer">{t('VoiceSpace на GitHub')}</a><a href="/product/">{t('Выбрать платформу')}</a></div></div>
+      <div className="footer-main content-width"><h2>{t('Узнайте больше о VoiceSpace')}</h2><div className="footer-column"><h3>{t('Продукт')}</h3><a href="/product/">{t('Все продукты')}</a><a href={downloadPath}>{t('Скачать')}</a>{productLinks}</div><div className="footer-column"><h3>{t('Ресурсы')}</h3><a href="/#about">{t('О VoiceSpace')}</a><a href={githubUrl} target="_blank" rel="noreferrer">{t('VoiceSpace на GitHub')}</a><a href={platformPickerUrl}>{t('Выбрать платформу')}</a></div></div>
       <div className="footer-bottom">
         <div className="footer-identity"><Brand /></div>
         <nav aria-label={t('Информация о проекте')}>
           <a href="/product/">{t('Продукты')}</a>
           <a href={downloadPath}>{t('Скачать VoiceSpace')}</a>
-          <a href="https://t.me/VoiceSpaceRobot" target="_blank" rel="noopener noreferrer">{t('Telegram-бот')}</a>
-          <a href="https://github.com/redjex" target="_blank" rel="noreferrer">{t('О разработчике')}</a>
+          <a href={botUrl} target="_blank" rel="noopener noreferrer">{t('Telegram-бот')}</a>
+          <a href={`${githubUrl}/VoiceSpaceSite`} target="_blank" rel="noreferrer">{t('Исходный код сайта')}</a>
           <a href="/privacy/">{t('Политика конфиденциальности')}</a>
           <a href="/terms/">{t('Правила использования')}</a>
         </nav>

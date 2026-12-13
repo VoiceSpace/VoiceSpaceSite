@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { useI18n } from './i18n';
-import { botUrl, githubUrl, platformProductPath, productPath } from './releases';
+import { botUrl, githubUrl, platformPickerUrl, platformProductPath, releases } from './releases';
 
 const sections = [
   { id: 'products', label: 'Продукт', title: 'Голос становится текстом', description: 'Выберите удобный способ работать с VoiceSpace.' },
@@ -67,7 +67,7 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
 
   const links = {
     products: products.map(product => ({ title: product.title, href: product.id === 'bot' ? botUrl : `/product/${product.id}/`, external: product.id === 'bot', detail: { app: 'Для Windows и macOS', bot: 'В Telegram', mobile: 'Для Android и iOS', api: 'Скоро для разработчиков' }[product.id] })),
-    platforms: ['Windows', 'macOS', 'Android', 'iOS'].map(platform => ({ title: platform, detail: ['Windows', 'macOS'].includes(platform) ? 'На компьютере' : 'На телефоне', href: platformProductPath(platform) })),
+    platforms: Object.keys(releases).map(platform => ({ title: platform, detail: ['Windows', 'macOS'].includes(platform) ? 'На компьютере' : 'На телефоне', href: platformProductPath(platform) })),
     developer: [
       { title: 'GitHub', detail: 'Проекты VoiceSpace', href: githubUrl, external: true },
       { title: 'VoiceSpace API', detail: 'Скоро', href: '/product/api/' },
@@ -109,7 +109,7 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
       <div className={`nav-expansion${opened ? ' expanded' : ''}`} inert={!opened ? '' : undefined}>
         <div className="nav-expansion-clip">
           <div className="nav-mega-panel" key={active}>
-            <div className="nav-intro"><h2>{t(selected.title)}</h2><p>{t(selected.description)}</p>{(active === 'products' || active === 'platforms') && <a className="nav-overview" href={active === 'products' ? '/product/' : productPath()} onClick={close}>{t(active === 'products' ? 'Все продукты' : 'Выбрать платформу')} <ArrowUpRight size={16} /></a>}</div>
+            <div className="nav-intro"><h2>{t(selected.title)}</h2><p>{t(selected.description)}</p>{(active === 'products' || active === 'platforms') && <a className="nav-overview" href={active === 'products' ? '/product/' : platformPickerUrl} onClick={close}>{t(active === 'products' ? 'Все продукты' : 'Выбрать платформу')} <ArrowUpRight size={16} /></a>}</div>
             {sections.map(section => <div id={`${section.id}-menu`} key={section.id} className="nav-link-grid" hidden={active !== section.id}>
               {links[section.id].map((link, index) => {
                 const content = <><span><strong>{t(link.title)}</strong><small>{t(link.detail)}</small></span><ArrowUpRight size={19} /></>;

@@ -141,7 +141,7 @@ test('header hides scrolling down and returns when scrolling up on desktop and m
   }
 });
 
-test('download banner opens the product before offering GitHub Releases', async ({ page }) => {
+test('download banner opens the product before offering the macOS installer', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'macOS' } });
     Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
@@ -151,7 +151,7 @@ test('download banner opens the product before offering GitHub Releases', async 
   const trigger = page.locator('.download-actions').getByRole('link', { name: 'Скачать VoiceSpace', exact: true });
   await trigger.click();
   await expect(page).toHaveURL(/\/product\/app\/$/);
-  await expect(page.locator('.download-actions a').first()).toHaveAttribute('href', 'https://github.com/VoiceSpace/VoiceSpaceMacOS/releases');
+  await expect(page.locator('.download-actions a').first()).toHaveAttribute('href', /^https:\/\/github\.com\/VoiceSpace\/VoiceSpaceMacOS\/releases\/download\/.+\.dmg$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

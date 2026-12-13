@@ -10,7 +10,7 @@ const devices = [
 ];
 
 for (const [name, platform, userAgent, maxTouchPoints, id, repo] of devices) {
-  test(`${name}: home -> detected product -> correct GitHub Releases`, async ({ page }) => {
+  test(`${name}: home -> detected product -> matching download and release notes`, async ({ page }) => {
     await page.addInitScript(device => {
       for (const key of ['platform', 'userAgent', 'maxTouchPoints']) Object.defineProperty(navigator, key, { value: device[key], configurable: true });
       Object.defineProperty(navigator, 'userAgentData', { value: undefined, configurable: true });
@@ -18,13 +18,16 @@ for (const [name, platform, userAgent, maxTouchPoints, id, repo] of devices) {
     await page.goto('/');
     await page.locator('.hero-actions').getByRole('button', { name: 'Скачать', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/product/${id}/$`));
-    const primary = page.locator('.page-hero .product-release-actions a').first();
-    await expect(primary).toHaveAttribute('href', `https://github.com/VoiceSpace/${repo}/releases`);
-    await page.context().route('https://github.com/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>GitHub Releases</h1>' }));
-    const popupPromise = page.waitForEvent('popup');
+    const group = page.locator('.page-hero .platform-release').first();
+    const primary = group.locator('[data-platform]');
+    const url = new URL(await primary.getAttribute('href'));
+    const [, owner, repository, section, action, tag, filename] = url.pathname.split('/');
+    expect([url.origin, owner, repository, section, action]).toEqual(['https://github.com', 'VoiceSpace', repo, 'releases', 'download']);
+    await expect(group.locator('.release-notes')).toHaveAttribute('href', `https://github.com/VoiceSpace/${repo}/releases/tag/${tag}`);
+    await page.route(url.href, route => route.fulfill({ headers: { 'Content-Disposition': `attachment; filename="${filename}"` }, body: 'download' }));
+    const downloaded = page.waitForEvent('download');
     await primary.click();
-    const popup = await popupPromise;
-    await expect(popup).toHaveURL(`https://github.com/VoiceSpace/${repo}/releases`);
+    expect((await downloaded).suggestedFilename()).toBe(filename);
     await expect(page).toHaveURL(new RegExp(`/product/${id}/$`));
   });
 }

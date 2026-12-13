@@ -116,19 +116,35 @@ test('old download route redirects to the detected product instead of showing a 
 });
 
 for (const platform of ['macOS', 'Windows', 'Android', 'iOS']) {
-  test(`${platform} legacy download link redirects to its product and offers the correct Releases`, async ({ page }) => {
-    const repositories = { macOS: 'VoiceSpaceMacOS', Windows: 'VoiceSpacePC', Android: 'VoiceSpaceAndroid', iOS: 'VoiceSpaceIOS' };
+  test(`${platform} legacy download link keeps the manual choice and file type`, async ({ page }) => {
+    const extensions = { macOS: '.dmg', Windows: '.exe', Android: '.apk', iOS: '.ipa' };
     const product = ['macOS', 'Windows'].includes(platform) ? 'app' : 'mobile';
     await page.goto(`/download/?platform=${platform}`);
     await expect(page).toHaveURL(new RegExp(`/product/${product}/\\?platform=${platform}$`));
     const primary = page.locator('.page-hero .product-release-actions a').first();
-    await expect(primary).toHaveAttribute('href', `https://github.com/VoiceSpace/${repositories[platform]}/releases`);
+    const href = await primary.getAttribute('href');
+    expect(href.endsWith(extensions[platform])).toBe(true);
     await expect(primary).toHaveAttribute('data-platform', platform);
-    await expect(primary).toHaveAttribute('target', '_blank');
+    await page.locator('.header-download').click();
+    await expect(page).toHaveURL(new RegExp(`platform=${platform}#download$`));
+    await expect(page.locator('#download [data-platform]').first()).toHaveAttribute('href', href);
     await expect(page.locator('.coming-label')).toHaveCount(0);
-    await expect(page.locator('a[download], a[href^="blob:"], a[href$=".dmg"], a[href$=".exe"], a[href$=".apk"]')).toHaveCount(0);
   });
 }
+
+test('footer and header offer all platforms independently of the current device', async ({ page }) => {
+  await page.goto('/product/api/');
+  await expect(page.locator('.page-hero a')).toHaveAttribute('href', 'https://github.com/VoiceSpace');
+  await expect(page.locator('.footer-bottom a', { hasText: 'Исходный код сайта' })).toHaveAttribute('href', 'https://github.com/VoiceSpace/VoiceSpaceSite');
+  await page.getByRole('button', { name: 'Платформы', exact: true }).click();
+  await expect(page.locator('.nav-overview')).toHaveAttribute('href', '/product/#platforms');
+  await page.keyboard.press('Escape');
+  await page.locator('footer').getByText('Выбрать платформу').click();
+  await expect(page.locator('#platforms')).toBeInViewport();
+  await expect(page.locator('#platforms a')).toHaveText(['Windows', 'macOS', 'Android', 'iOS']);
+  await page.locator('#platforms').getByText('iOS').click();
+  await expect(page.locator('.page-hero [data-platform]').first()).toHaveAttribute('data-platform', 'iOS');
+});
 
 test('Telegram actions use the actual bot URL, not placeholder downloads', async ({ page }) => {
   for (const route of ['/product/bot/', '/']) {

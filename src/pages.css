@@ -11,6 +11,12 @@
 .product-detail .page-hero h1 { font-size: clamp(40px, 3.75vw, 64px); }
 .coming-label { display: block; color: #9398a0; font-size: 12px; margin-top: 16px; }
 .product-release-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.platform-release { display: grid; justify-items: center; gap: 6px; }
+.release-notes { display: inline-flex; align-items: center; gap: 3px; padding: 5px; font-size: 13px; color: #636872; }
+.download-actions .release-notes { color: #c6c9cf; }
+.platform-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 18px; scroll-margin-top: 150px; }
+.platform-picker a { padding-block: 7px; font-size: 15px; }
+.platform-picker a:hover, .release-notes:hover { text-decoration: underline; text-underline-offset: 4px; }
 .download-actions .product-release-actions { justify-content: flex-start; }
 .download-actions .product-release-actions .secondary { background: #2b2d32; color: #fff; }
 .product-hero-art { --hero-inset: clamp(28px, 4.5vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: var(--hero-inset); background: #000; color: #fff; border-radius: 32px; overflow: hidden; align-items: center; perspective: 1100px; }
