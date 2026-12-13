@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { useI18n } from './i18n';
-import { botUrl, platformProductPath, productPath } from './releases';
+import { botUrl, githubUrl, platformProductPath, productPath } from './releases';
 
 const sections = [
   { id: 'products', label: 'Продукт', title: 'Голос становится текстом', description: 'Выберите удобный способ работать с VoiceSpace.' },
@@ -69,7 +69,7 @@ export default function HeaderNavigation({ brand, products, onDownload, onInfo }
     products: products.map(product => ({ title: product.title, href: product.id === 'bot' ? botUrl : `/product/${product.id}/`, external: product.id === 'bot', detail: { app: 'Для Windows и macOS', bot: 'В Telegram', mobile: 'Для Android и iOS', api: 'Скоро для разработчиков' }[product.id] })),
     platforms: ['Windows', 'macOS', 'Android', 'iOS'].map(platform => ({ title: platform, detail: ['Windows', 'macOS'].includes(platform) ? 'На компьютере' : 'На телефоне', href: platformProductPath(platform) })),
     developer: [
-      { title: 'GitHub', detail: 'Профиль разработчика', href: 'https://github.com/redjex', external: true },
+      { title: 'GitHub', detail: 'Проекты VoiceSpace', href: githubUrl, external: true },
       { title: 'VoiceSpace API', detail: 'Скоро', href: '/product/api/' },
     ],
     policy: [{ title: 'Политика конфиденциальности', detail: 'Информация о проекте', href: '/privacy/' }, { title: 'Правила использования', detail: 'Информация о проекте', href: '/terms/' }],

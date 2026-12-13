@@ -8,7 +8,7 @@ import ScrollBlur from './ScrollBlur';
 import artwork from './design-assets.json';
 import { ProductAction, ProductOverview, ProductPage } from './ProductPages';
 import { LanguageProvider, useI18n } from './i18n';
-import { botUrl, detectPlatform, platformProductPath, productPath } from './releases';
+import { botUrl, detectPlatform, githubUrl, platformProductPath, productPath } from './releases';
 import LegalPage, { legalTitle } from './LegalPages';
 import './styles.css';
 
@@ -315,7 +315,7 @@ function App() {
         <section id="download" className="download-section"><div className="download-banner"><DownloadParticles reducedMotion={reducedMotion} /><div className="download-copy"><h2>{t('Начать использование')}<br />VoiceSpace</h2><div className="download-actions">{selectedProduct ? <ProductAction product={selectedProduct} /> : <a className="button blue" href={downloadPath}>{t('Скачать VoiceSpace')} <ArrowDown size={18} /></a>}</div></div></div></section>
     </main>
     <footer className="site-footer">
-      <div className="footer-main content-width"><h2>{t('Узнайте больше о VoiceSpace')}</h2><div className="footer-column"><h3>{t('Продукт')}</h3><a href="/product/">{t('Все продукты')}</a><a href={downloadPath}>{t('Скачать')}</a>{productLinks}</div><div className="footer-column"><h3>{t('Ресурсы')}</h3><a href="/#about">{t('О VoiceSpace')}</a><a href="https://github.com/redjex" target="_blank" rel="noreferrer">{t('GitHub разработчика')}</a><a href="/product/">{t('Выбрать платформу')}</a></div></div>
+      <div className="footer-main content-width"><h2>{t('Узнайте больше о VoiceSpace')}</h2><div className="footer-column"><h3>{t('Продукт')}</h3><a href="/product/">{t('Все продукты')}</a><a href={downloadPath}>{t('Скачать')}</a>{productLinks}</div><div className="footer-column"><h3>{t('Ресурсы')}</h3><a href="/#about">{t('О VoiceSpace')}</a><a href={githubUrl} target="_blank" rel="noreferrer">{t('VoiceSpace на GitHub')}</a><a href="/product/">{t('Выбрать платформу')}</a></div></div>
       <div className="footer-bottom">
         <div className="footer-identity"><Brand /></div>
         <nav aria-label={t('Информация о проекте')}>

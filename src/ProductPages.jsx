@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, FileText, Mic, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import './pages.css';
 import { useI18n } from './i18n';
-import { botUrl, detectPlatform, productPath, releases } from './releases';
+import { botUrl, detectPlatform, githubUrl, productPath, releases } from './releases';
 
 const details = {
   app: {
@@ -47,7 +47,7 @@ const details = {
       [FileText, 'Документация впереди', 'Методы, примеры и ограничения будут опубликованы вместе с запуском.'],
       [ShieldCheck, 'Условия появятся позже', 'Способы обработки данных и правила доступа будут описаны в документации API.'],
     ],
-    steps: [['Познакомьтесь с проектом', 'Пока API готовится к запуску, изучите приложения VoiceSpace и подход к работе с речью.'], ['Следите за обновлениями', 'Новости разработки доступны в профиле redjex на GitHub.'], ['Вернитесь после запуска', 'Документация, способы авторизации и условия доступа появятся после публикации API.']],
+    steps: [['Познакомьтесь с проектом', 'Пока API готовится к запуску, изучите приложения VoiceSpace и подход к работе с речью.'], ['Следите за обновлениями', 'Следите за разработкой VoiceSpace на GitHub.'], ['Вернитесь после запуска', 'Документация, способы авторизации и условия доступа появятся после публикации API.']],
   },
 };
 
@@ -67,7 +67,7 @@ function Reveal({ children, className = '' }) {
 export function ProductAction({ product, secondary = false }) {
   const { t } = useI18n();
   if (product.id === 'bot') return <a className={`button ${secondary ? 'secondary' : 'blue'}`} href={botUrl} target="_blank" rel="noreferrer">{t('Открыть в Telegram')} <ArrowUpRight size={18} /></a>;
-  if (product.id === 'api') return <a className={`button ${secondary ? 'secondary' : 'blue'}`} href="https://github.com/redjex" target="_blank" rel="noreferrer">{t('Следить за разработкой')} <ArrowUpRight size={18} /></a>;
+  if (product.id === 'api') return <a className={`button ${secondary ? 'secondary' : 'blue'}`} href={githubUrl} target="_blank" rel="noreferrer">{t('Следить за разработкой')} <ArrowUpRight size={18} /></a>;
   const platforms = product.id === 'app' ? ['macOS', 'Windows'] : ['Android', 'iOS'];
   const requested = new URLSearchParams(location.search).get('platform');
   const preferred = platforms.includes(requested) ? requested : detectPlatform();

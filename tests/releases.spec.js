@@ -19,12 +19,12 @@ for (const [name, platform, userAgent, maxTouchPoints, id, repo] of devices) {
     await page.locator('.hero-actions').getByRole('button', { name: 'Скачать', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/product/${id}/$`));
     const primary = page.locator('.page-hero .product-release-actions a').first();
-    await expect(primary).toHaveAttribute('href', `https://github.com/redjex/${repo}/releases`);
+    await expect(primary).toHaveAttribute('href', `https://github.com/VoiceSpace/${repo}/releases`);
     await page.context().route('https://github.com/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>GitHub Releases</h1>' }));
     const popupPromise = page.waitForEvent('popup');
     await primary.click();
     const popup = await popupPromise;
-    await expect(popup).toHaveURL(`https://github.com/redjex/${repo}/releases`);
+    await expect(popup).toHaveURL(`https://github.com/VoiceSpace/${repo}/releases`);
     await expect(page).toHaveURL(new RegExp(`/product/${id}/$`));
   });
 }

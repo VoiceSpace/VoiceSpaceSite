@@ -28,7 +28,7 @@ npm run preview
 - Верхнее меню с четырьмя раскрывающимися панелями: продукты, платформы, разработчик и политика. Наведение или нажатие переключает панель, раскрытие длится 0.3 секунды, пункты появляются последовательно. Шапка закреплена у верхнего края: скрывается при прокрутке вниз, появляется при прокрутке вверх и видна в начале страницы. Открытое мобильное меню остаётся на экране. Поддерживаются мобильное меню, клавиши стрелок и Escape, закрытие снаружи и reduced motion.
 - Диалог выбора платформы с управлением фокусом и закрытием по Escape.
 
-Описания переписаны по-русски на основе репозиториев проекта: [Android](https://github.com/redjex/VoiceSpace), [Windows](https://github.com/redjex/VoiceSpacePC) (`src/i18n.ts`, `src/pages.tsx`), [macOS](https://github.com/redjex/VoiceSpaceMacOS) и [iOS](https://github.com/redjex/VoiceSpaceIOS) (README). Проверено 12 декабря 2026 года через авторизованный GitHub CLI. Windows и macOS объединены в App; Android и iOS — в Mobile App. Исходные четыре карточки App, Bot, Mobile App, API сохранены. Для бота в изученных репозиториях не найдено подтверждённого списка функций, поэтому текст не обещает конкретные команды или возможности. API остаётся будущим продуктом.
+Описания приложений основаны на репозиториях [Android](https://github.com/VoiceSpace/VoiceSpaceAndroid), [Windows](https://github.com/VoiceSpace/VoiceSpacePC) (`src/i18n.ts`, `src/pages.tsx`), [macOS](https://github.com/VoiceSpace/VoiceSpaceMacOS) и [iOS](https://github.com/VoiceSpace/VoiceSpaceIOS) (README). Windows и macOS объединены в App, Android и iOS — в Mobile App. Исходные четыре карточки App, Bot, Mobile App, API сохранены. Для бота в изученных репозиториях не найдено подтверждённого списка функций, поэтому текст не обещает конкретные команды или возможности. API остаётся будущим продуктом.
 
 Макет содержит только десктопный фрейм; мобильное расположение адаптировано в CSS.
 
@@ -58,13 +58,13 @@ Vite включает презентацию в production-сборку. Для 
 
 Адреса проверены через GitHub CLI и хранятся в `src/releases.js`:
 
-- Windows: `https://github.com/redjex/VoiceSpacePC/releases`
-- macOS: `https://github.com/redjex/VoiceSpaceMacOS/releases`
-- Android: `https://github.com/redjex/VoiceSpaceAndroid/releases`
-- iOS: `https://github.com/redjex/VoiceSpaceIOS/releases`
+- [Windows](https://github.com/VoiceSpace/VoiceSpacePC/releases)
+- [macOS](https://github.com/VoiceSpace/VoiceSpaceMacOS/releases)
+- [Android](https://github.com/VoiceSpace/VoiceSpaceAndroid/releases)
+- [iOS](https://github.com/VoiceSpace/VoiceSpaceIOS/releases)
 - Бот: `https://t.me/VoiceSpaceRobot`
 
-Все четыре репозитория приложений и репозиторий сайта публичные. На момент проверки релизы опубликованы только у Android (v1.3, v1.2); ссылки остальных платформ открывают их раздел Releases, но не обещают наличие установщика. GitHub-токены не передаются на сайт. API остаётся в разработке, его кнопка ведёт в профиль разработчика.
+Все четыре репозитория приложений и репозиторий сайта публичные. Ссылки ведут в раздел Releases соответствующей платформы. Наличие сборок зависит от платформы. GitHub-токены не передаются на сайт. API остаётся в разработке, его кнопка ведёт на [страницу VoiceSpace на GitHub](https://github.com/VoiceSpace).
 
 ### Языки
 

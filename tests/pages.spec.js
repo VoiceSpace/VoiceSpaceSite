@@ -122,7 +122,7 @@ for (const platform of ['macOS', 'Windows', 'Android', 'iOS']) {
     await page.goto(`/download/?platform=${platform}`);
     await expect(page).toHaveURL(new RegExp(`/product/${product}/\\?platform=${platform}$`));
     const primary = page.locator('.page-hero .product-release-actions a').first();
-    await expect(primary).toHaveAttribute('href', `https://github.com/redjex/${repositories[platform]}/releases`);
+    await expect(primary).toHaveAttribute('href', `https://github.com/VoiceSpace/${repositories[platform]}/releases`);
     await expect(primary).toHaveAttribute('data-platform', platform);
     await expect(primary).toHaveAttribute('target', '_blank');
     await expect(page.locator('.coming-label')).toHaveCount(0);

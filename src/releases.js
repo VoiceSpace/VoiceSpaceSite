@@ -1,9 +1,10 @@
 // Verified repository URLs. No credentials or GitHub API calls are needed in the browser.
+export const githubUrl = 'https://github.com/VoiceSpace';
 export const releases = {
-  Windows: 'https://github.com/redjex/VoiceSpacePC/releases',
-  macOS: 'https://github.com/redjex/VoiceSpaceMacOS/releases',
-  Android: 'https://github.com/redjex/VoiceSpaceAndroid/releases',
-  iOS: 'https://github.com/redjex/VoiceSpaceIOS/releases',
+  Windows: `${githubUrl}/VoiceSpacePC/releases`,
+  macOS: `${githubUrl}/VoiceSpaceMacOS/releases`,
+  Android: `${githubUrl}/VoiceSpaceAndroid/releases`,
+  iOS: `${githubUrl}/VoiceSpaceIOS/releases`,
 };
 
 export const botUrl = 'https://t.me/VoiceSpaceRobot';
